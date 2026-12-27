@@ -221,17 +221,20 @@ def read_file_smart(path: str, force_summary: bool = False) -> dict:
         return {"error": str(e), "path": path}
 
     h = content_hash(content)
+    cut = "BẢN CẮT NGẮN, chưa phải cả file: dùng retrieve_content(ref) hoặc read_lines."
     existing = cache.get(h)
     if existing:
+        shown = ultra_summary(content) if force_summary else existing.get("summary") or ultra_summary(content)
         return {
             "status": "cached",
             "ref": existing["ref"],
             "path": _rel(p),
-            "summary": ultra_summary(content) if force_summary else existing.get("summary") or ultra_summary(content),
+            "summary": shown,
+            "truncated": shown != content,
             "original_tokens": existing["original_tokens"],
             "summary_tokens": existing.get("summary_tokens", 0),
             "saved_percent": existing.get("saved_percent", 0),
-            "note": "HIT CACHE – không đọc lại file",
+            "note": cut if shown != content else "HIT CACHE – không đọc lại file",
         }
 
     tokens = estimate_tokens(content)
@@ -243,10 +246,11 @@ def read_file_smart(path: str, force_summary: bool = False) -> dict:
         "ref": result["ref"],
         "path": _rel(p),
         "summary": summary,
+        "truncated": summary != content,
         "original_tokens": result["original_tokens"],
         "summary_tokens": result["summary_tokens"],
         "saved_percent": result["saved_percent"],
-        "note": "Đã cache. Lần sau chỉ trả ref.",
+        "note": cut if summary != content else "Đã cache.",
     }
 
 

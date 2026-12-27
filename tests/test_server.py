@@ -124,3 +124,10 @@ def test_run_tests(monkeypatch):
     bad = run("bad")
     assert bad["status"] == "failed" and "hong roi" in bad["output"] and len(bad["output"]) < 1000
     assert run("slow")["status"] == "timeout"
+
+
+def test_read_file_smart_bao_ro_khi_cat_ngan():
+    write("dai.txt", "dong noi dung\n" * 400)
+    for _ in range(2):  # lần đầu và lần trúng cache
+        out = s.read_file_smart("dai.txt")
+        assert out["truncated"] and "CẮT NGẮN" in out["note"]
