@@ -27,6 +27,7 @@ except ImportError:
     sys.exit('Cài: pip install "mcp[cli]>=1.20,<2"')
 
 if __package__:
+    from . import store
     from .symbols import SUPPORTED, symbols
     from .token_core import (
         cache, memory, estimate_tokens, content_hash, short_ref,
@@ -35,6 +36,7 @@ if __package__:
     )
 else:  # chạy thẳng: python src/sieu_tri_tue/server.py
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from sieu_tri_tue import store
     from sieu_tri_tue.symbols import SUPPORTED, symbols
     from sieu_tri_tue.token_core import (
         cache, memory, estimate_tokens, content_hash, short_ref,
@@ -397,6 +399,7 @@ def create_checkpoint(
     data["archive"] = archive
     path = CHECKPOINT_DIR / f"{cp_id}.json"
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    store.save("checkpoint", path)
     return {
         "checkpoint_id": cp_id,
         "label": label,
@@ -478,6 +481,7 @@ def server_status() -> dict:
         "status": "online",
         "version": VERSION,
         "write_enabled": ALLOW_WRITE,
+        "persistent_memory": bool(store.URL),
         "cache_dir": str(CACHE_DIR),
         "memory_dir": str(MEMORY_DIR),
     }
@@ -785,7 +789,7 @@ async def run_tests(name: str = "") -> dict:
     cmd = commands.get(name)
     if not isinstance(cmd, list) or not cmd:
         return {"available": available}
-    env = {k: v for k, v in os.environ.items() if k != "MCP_AUTH_TOKEN"}  # không đưa token cho test
+    env = {k: v for k, v in os.environ.items() if k not in ("MCP_AUTH_TOKEN", "DATABASE_URL")}  # không đưa token cho test
     with tempfile.TemporaryFile() as log:
         try:
             proc = await asyncio.create_subprocess_exec(

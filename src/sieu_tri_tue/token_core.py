@@ -30,6 +30,12 @@ for d in (CACHE_DIR, MEMORY_DIR, CHECKPOINT_DIR):
 
 TTL = 14 * 24 * 3600  # 14 ngày
 
+if __package__:
+    from . import store
+else:
+    from sieu_tri_tue import store
+store.restore({"memory": MEMORY_DIR, "checkpoint": CHECKPOINT_DIR})
+
 
 def write_json(path: Path, data: Any) -> None:
     """Ghi qua file tạm rồi đổi tên, tránh hỏng file khi bị tắt ngang."""
@@ -271,6 +277,7 @@ class ProjectMemory:
 
     def _save(self):
         write_json(self.file, self.data)
+        store.save("memory", self.file)
 
     def add(self, category: str, content: str, tags: Optional[List[str]] = None):
         with locked(MEMORY_DIR):

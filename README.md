@@ -24,6 +24,7 @@ python -m sieu_tri_tue.server -t http --host 0.0.0.0
 | `MCP_TEST_COMMANDS` | JSON các lệnh cho `run_tests` |
 | `MCP_TEST_TIMEOUT` | Giây, mặc định 120 |
 | `STT_CACHE`, `STT_MEMORY`, `STT_CHECKPOINT` | Nơi lưu dữ liệu (mặc định `data/`). Trên host xoá đĩa khi deploy, trỏ vào ổ lưu bền |
+| `DATABASE_URL` | Postgres để giữ Project Memory + checkpoint qua mỗi lần deploy (không lưu cache) |
 
 ```bash
 export MCP_TEST_COMMANDS='{"py": ["python", "-m", "pytest", "-q"], "js": ["npm", "test"]}'
