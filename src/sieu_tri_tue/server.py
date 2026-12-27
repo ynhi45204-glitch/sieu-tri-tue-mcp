@@ -135,7 +135,7 @@ def report_tokens(messages: List[Dict[str, Any]], max_model_tokens: int = DEFAUL
 @mcp.tool()
 def aggressive_compress(messages: List[Dict[str, Any]], max_model_tokens: int = DEFAULT_MAX_TOKENS,
                         mode: str = "aggressive") -> dict:
-    """Rút gọn messages truyền vào (normal | aggressive | ultra). Không xoá được context của AI."""
+    """Rút gọn messages truyền vào (normal | aggressive | ultra). Dành cho app tự gọi API. AI đang chat KHÔNG nên gọi: không xoá được context, chỉ tốn thêm token."""
     return core_compress(messages, max_model_tokens, mode)
 
 
